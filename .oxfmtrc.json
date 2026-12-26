@@ -4,5 +4,5 @@
   "trailingComma": "none",
   "tabWidth": 2,
   "useTabs": false,
-  "ignorePatterns": [".next/**", "node_modules/**", "bun.lock", "docs/**"]
+  "ignorePatterns": [".next/**", "node_modules/**", "bun.lock", "docs/**", ".agents/**"]
 }
