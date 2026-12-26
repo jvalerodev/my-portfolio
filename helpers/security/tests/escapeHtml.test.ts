@@ -23,4 +23,12 @@ describe('sanitizeHeader', () => {
   it('trims leading and trailing whitespace', () => {
     expect(sanitizeHeader('  Project inquiry  ')).toBe('Project inquiry');
   });
+
+  it('strips ASCII control characters and normalizes Unicode line separators', () => {
+    expect(sanitizeHeader('Hello\0World\x1b[31m\x7f')).toBe('HelloWorld[31m');
+    expect(sanitizeHeader('Line1\u2028Line2\u2029Line3\u0085Line4')).toBe(
+      'Line1 Line2 Line3 Line4'
+    );
+    expect(sanitizeHeader('Hello\r\n\0\r\nWorld\tAgain')).toBe('Hello World Again');
+  });
 });

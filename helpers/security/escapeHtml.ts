@@ -11,5 +11,8 @@ export function escapeHtml(value: string): string {
 }
 
 export function sanitizeHeader(value: string): string {
-  return value.replace(/[\r\n]+/g, ' ').trim();
+  return value
+    .replace(/(?![\r\n\t\u0085])\p{Cc}/gu, '')
+    .replace(/[\r\n\t\u0085\u2028\u2029]+/g, ' ')
+    .trim();
 }
