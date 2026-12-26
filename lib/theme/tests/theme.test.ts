@@ -65,9 +65,13 @@ describe('theme helpers', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('Blocked', 'SecurityError');
     });
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+      throw new DOMException('Blocked', 'SecurityError');
+    });
 
     expect(() => readStoredColorScheme()).not.toThrow();
     expect(readStoredColorScheme()).toBe('system');
     expect(() => writeStoredColorScheme('dark')).not.toThrow();
+    expect(() => writeStoredColorScheme('system')).not.toThrow();
   });
 });

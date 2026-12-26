@@ -87,7 +87,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
       suppressHydrationWarning
     >
       <head>
-        <meta name="color-scheme" content="light dark" />
+        <meta name="color-scheme" content="light dark" suppressHydrationWarning />
         <script
           id="color-scheme-init"
           dangerouslySetInnerHTML={{ __html: colorSchemeInitScript }}

@@ -7,6 +7,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  useSyncExternalStore,
   type ReactNode
 } from 'react';
 import { dictionary, type Locale, type PortfolioCopy } from '@/lib/i18n/dictionary';
@@ -22,7 +23,7 @@ import {
   type ResolvedTheme
 } from '@/lib/theme/theme';
 
-const LOCALE_STORAGE_KEY = 'portfolio-locale';
+export const LOCALE_STORAGE_KEY = 'portfolio-locale';
 
 interface ThemeContextValue {
   preference: ColorSchemePreference;
@@ -56,9 +57,128 @@ function writeStoredLocale(locale: Locale): void {
   try {
     window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
   } catch {
-    // Ignore storage access errors
+    // Ignore storage access errors (e.g., private browsing / blocked site data)
   }
 }
+
+function detectBrowserLocale(): Locale {
+  if (typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('es')) {
+    return 'es';
+  }
+  return 'en';
+}
+
+function createThemeStore() {
+  let override: ColorSchemePreference | null = null;
+  const listeners = new Set<() => void>();
+
+  const emit = () => {
+    for (const listener of listeners) {
+      listener();
+    }
+  };
+
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === COLOR_SCHEME_STORAGE_KEY || event.key === null) {
+      override =
+        event.newValue === 'light' || event.newValue === 'dark' ? event.newValue : 'system';
+      applyColorSchemeMeta(override);
+      emit();
+    }
+  };
+
+  return {
+    getSnapshot(): ColorSchemePreference {
+      return override ?? readStoredColorScheme();
+    },
+    setPreference(next: ColorSchemePreference): void {
+      override = next;
+      writeStoredColorScheme(next);
+      applyColorSchemeMeta(next);
+      emit();
+    },
+    subscribe(listener: () => void): () => void {
+      if (listeners.size === 0) {
+        window.addEventListener('storage', handleStorage);
+      }
+      listeners.add(listener);
+
+      return () => {
+        listeners.delete(listener);
+        if (listeners.size === 0) {
+          window.removeEventListener('storage', handleStorage);
+        }
+      };
+    }
+  };
+}
+
+function createLocaleStore() {
+  let override: Locale | null = null;
+  const listeners = new Set<() => void>();
+
+  const emit = () => {
+    for (const listener of listeners) {
+      listener();
+    }
+  };
+
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === LOCALE_STORAGE_KEY) {
+      override = event.newValue === 'es' || event.newValue === 'en' ? event.newValue : null;
+      emit();
+    } else if (event.key === null) {
+      override = null;
+      emit();
+    }
+  };
+
+  return {
+    getSnapshot(): Locale {
+      if (override !== null) {
+        return override;
+      }
+      return readStoredLocale() ?? detectBrowserLocale();
+    },
+    setLocale(next: Locale): void {
+      override = next;
+      writeStoredLocale(next);
+      document.documentElement.lang = next;
+      emit();
+    },
+    subscribe(listener: () => void): () => void {
+      if (listeners.size === 0) {
+        window.addEventListener('storage', handleStorage);
+      }
+      listeners.add(listener);
+
+      return () => {
+        listeners.delete(listener);
+        if (listeners.size === 0) {
+          window.removeEventListener('storage', handleStorage);
+        }
+      };
+    }
+  };
+}
+
+function subscribeSystemTheme(listener: () => void): () => void {
+  const mediaQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
+  if (!mediaQuery || typeof mediaQuery.addEventListener !== 'function') {
+    return () => {};
+  }
+  const handleChange = () => {
+    listener();
+  };
+  mediaQuery.addEventListener('change', handleChange);
+  return () => {
+    mediaQuery.removeEventListener('change', handleChange);
+  };
+}
+
+const getServerPreference = (): ColorSchemePreference => 'system';
+const getServerSystemTheme = (): ResolvedTheme => 'light';
+const getServerLocale = (): Locale => 'en';
 
 export function useTheme(): ThemeContextValue {
   const ctx = useContext(ThemeContext);
@@ -81,85 +201,55 @@ interface ProvidersProps {
 }
 
 export default function Providers({ children }: ProvidersProps) {
-  const [preference, setPreference] = useState<ColorSchemePreference>('system');
-  const [systemTheme, setSystemTheme] = useState<ResolvedTheme>('light');
-  const [locale, setLocaleState] = useState<Locale>('en');
+  const [themeStore] = useState(createThemeStore);
+  const [localeStore] = useState(createLocaleStore);
+
+  const preference = useSyncExternalStore(
+    themeStore.subscribe,
+    themeStore.getSnapshot,
+    getServerPreference
+  );
+
+  const systemTheme = useSyncExternalStore(
+    subscribeSystemTheme,
+    getSystemTheme,
+    getServerSystemTheme
+  );
+
+  const locale = useSyncExternalStore(
+    localeStore.subscribe,
+    localeStore.getSnapshot,
+    getServerLocale
+  );
 
   useEffect(() => {
-    const initialPref = readStoredColorScheme();
-    const initialSystem = getSystemTheme();
-    setPreference(initialPref);
-    setSystemTheme(initialSystem);
-    applyColorSchemeMeta(initialPref);
+    applyColorSchemeMeta(preference);
+  }, [preference]);
 
-    const mediaQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
-    const handleMediaChange = (event: MediaQueryListEvent) => {
-      setSystemTheme(event.matches ? 'dark' : 'light');
-    };
-    mediaQuery?.addEventListener?.('change', handleMediaChange);
-
-    const storedLocale = readStoredLocale();
-    if (storedLocale) {
-      setLocaleState(storedLocale);
-      document.documentElement.lang = storedLocale;
-    } else if (navigator.language?.toLowerCase().startsWith('es')) {
-      setLocaleState('es');
-      document.documentElement.lang = 'es';
-    } else {
-      document.documentElement.lang = 'en';
-    }
-
-    const handleStorage = (event: StorageEvent) => {
-      if (event.key === COLOR_SCHEME_STORAGE_KEY) {
-        const nextPref: ColorSchemePreference =
-          event.newValue === 'light' || event.newValue === 'dark' ? event.newValue : 'system';
-        setPreference(nextPref);
-        applyColorSchemeMeta(nextPref);
-      } else if (
-        event.key === LOCALE_STORAGE_KEY &&
-        (event.newValue === 'es' || event.newValue === 'en')
-      ) {
-        setLocaleState(event.newValue);
-        document.documentElement.lang = event.newValue;
-      }
-    };
-
-    window.addEventListener('storage', handleStorage);
-
-    return () => {
-      mediaQuery?.removeEventListener?.('change', handleMediaChange);
-      window.removeEventListener('storage', handleStorage);
-    };
-  }, []);
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   const resolvedTheme = resolveTheme(preference, systemTheme);
 
   const toggleTheme = useCallback(() => {
     const currentSystem = getSystemTheme();
-    setSystemTheme(currentSystem);
-    setPreference((prev) => {
-      const currentRendered = resolveTheme(prev, currentSystem);
-      const next = computeNextColorScheme(currentRendered, currentSystem);
-      writeStoredColorScheme(next);
-      applyColorSchemeMeta(next);
-      return next;
-    });
-  }, []);
+    const currentRendered = resolveTheme(themeStore.getSnapshot(), currentSystem);
+    const next = computeNextColorScheme(currentRendered, currentSystem);
+    themeStore.setPreference(next);
+  }, [themeStore]);
 
-  const setLocale = useCallback((next: Locale) => {
-    setLocaleState(next);
-    document.documentElement.lang = next;
-    writeStoredLocale(next);
-  }, []);
+  const setLocale = useCallback(
+    (next: Locale) => {
+      localeStore.setLocale(next);
+    },
+    [localeStore]
+  );
 
   const toggleLocale = useCallback(() => {
-    setLocaleState((prev) => {
-      const next: Locale = prev === 'es' ? 'en' : 'es';
-      document.documentElement.lang = next;
-      writeStoredLocale(next);
-      return next;
-    });
-  }, []);
+    const next: Locale = localeStore.getSnapshot() === 'es' ? 'en' : 'es';
+    localeStore.setLocale(next);
+  }, [localeStore]);
 
   const themeValue = useMemo<ThemeContextValue>(
     () => ({ preference, resolvedTheme, toggleTheme }),

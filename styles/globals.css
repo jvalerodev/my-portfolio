@@ -59,7 +59,10 @@
     font-family: var(--font-sans);
     background-color: var(--bg-outer);
     color: var(--text-primary);
-    scroll-behavior: smooth;
+
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
   }
 
   body {
@@ -96,7 +99,7 @@
   content: '';
   position: absolute;
   inset: 0 0 auto;
-  border-block-start: 3px solid var(--accent);
+  border-block-start: 2px solid var(--accent);
   border-radius: 0.75rem 0.75rem 0 0;
 }
 
