@@ -1,55 +1,91 @@
-import { useState, useEffect } from 'react';
-import { useForm } from 'react-hook-form';
-import axios from 'axios';
+'use client';
+
 import { yupResolver } from '@hookform/resolvers/yup';
-import axiosClient from '@/config/axios';
-import schema from '@/helpers/yup/contactSchema';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { useLocale } from '@/app/providers';
+import { createContactSchema, type ContactFormValues } from '@/helpers/yup/contactSchema';
 
-type ResultState = {
-  success?: boolean;
+export interface ContactResult {
+  success: boolean;
   msg: string;
-};
+}
 
-type FormValues = {
-  name: string;
-  email: string;
-  subject: string;
-  msg: string;
-};
+const FEEDBACK_TIMEOUT_MS = 5000;
 
-const useContact = () => {
-  const [result, setResult] = useState<ResultState | null>(null);
+export default function useContact() {
+  const { copy } = useLocale();
+  const [result, setResult] = useState<ContactResult | null>(null);
   const [loading, setLoading] = useState(false);
+  const inFlightRef = useRef(false);
+
+  const schema = useMemo(
+    () => createContactSchema(copy.contact.validation),
+    [copy.contact.validation]
+  );
 
   const {
     register,
     formState: { errors },
     handleSubmit,
     reset
-  } = useForm<FormValues>({ resolver: yupResolver(schema) });
+  } = useForm<ContactFormValues>({
+    resolver: yupResolver(schema),
+    mode: 'onBlur',
+    reValidateMode: 'onChange',
+    defaultValues: {
+      name: '',
+      email: '',
+      subject: '',
+      msg: '',
+      website: ''
+    }
+  });
 
-  const onSubmit = async (data: FormValues) => {
+  const onSubmit = async (data: ContactFormValues) => {
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
     setLoading(true);
+    setResult(null);
 
     try {
-      const res = await axiosClient.post('/api/contact', data);
-      setResult(res.data);
-      reset();
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        setResult(error.response?.data);
-      }
-    }
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
 
-    setLoading(false);
+      let payload: { success?: boolean } | null = null;
+      try {
+        payload = (await response.json()) as { success?: boolean };
+      } catch {
+        payload = null;
+      }
+
+      if (response.ok && payload?.success) {
+        setResult({ success: true, msg: copy.contact.feedback.success });
+        reset();
+      } else {
+        setResult({ success: false, msg: copy.contact.feedback.error });
+      }
+    } catch {
+      setResult({ success: false, msg: copy.contact.feedback.networkError });
+    } finally {
+      inFlightRef.current = false;
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
     if (!result) return;
 
-    setTimeout(() => {
+    const timerId = window.setTimeout(() => {
       setResult(null);
-    }, 5000);
+    }, FEEDBACK_TIMEOUT_MS);
+
+    return () => {
+      window.clearTimeout(timerId);
+    };
   }, [result]);
 
   return {
@@ -60,6 +96,4 @@ const useContact = () => {
     handleSubmit,
     onSubmit
   };
-};
-
-export default useContact;
+}
