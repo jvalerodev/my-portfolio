@@ -51,11 +51,18 @@ describe('PortfolioFolder', () => {
     expect(coverTab).toHaveAttribute('tabIndex', '0');
     expect(coverTab).toHaveAttribute('aria-controls', panel.id);
     expect(panel).toHaveAttribute('aria-labelledby', coverTab.id);
-    for (const inactiveName of ['What I Do', 'About', 'Contact']) {
+    for (const [inactiveName, panelId] of [
+      ['What I Do', 'folder-panel-craft'],
+      ['About', 'folder-panel-about'],
+      ['Contact', 'folder-panel-contact']
+    ] as const) {
       const inactiveTab = screen.getByRole('tab', { name: inactiveName });
       expect(inactiveTab).toHaveAttribute('aria-selected', 'false');
       expect(inactiveTab).toHaveAttribute('tabIndex', '-1');
-      expect(inactiveTab).not.toHaveAttribute('aria-controls');
+      expect(inactiveTab).toHaveAttribute('aria-controls', panelId);
+      const hiddenPanel = document.getElementById(panelId);
+      expect(hiddenPanel).toBeInTheDocument();
+      expect(hiddenPanel).toHaveAttribute('hidden');
     }
 
     const craftTab = screen.getByRole('tab', { name: 'What I Do' });

@@ -160,7 +160,7 @@ export default function PortfolioFolder({ currentYear }: PortfolioFolderProps) {
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
-                  aria-controls={isSelected ? `folder-panel-${tabId}` : undefined}
+                  aria-controls={`folder-panel-${tabId}`}
                   tabIndex={isSelected ? 0 : -1}
                   onClick={() => selectTab(tabId)}
                   onKeyDown={(event) => handleTabKeyDown(event, index)}
@@ -211,17 +211,24 @@ export default function PortfolioFolder({ currentYear }: PortfolioFolderProps) {
             className="pointer-events-none absolute bottom-12 left-[9.5px] hidden h-2 w-2 rounded-full border border-[var(--folder-crease)] bg-[var(--bg-outer)]/60 sm:block lg:left-[13.5px]"
           />
 
-          <div
-            role="tabpanel"
-            id={`folder-panel-${activeTab}`}
-            aria-labelledby={`folder-tab-${activeTab}`}
-            className="flex flex-1 flex-col"
-          >
-            {activeTab === 'cover' && <CoverTab onNavigateTab={(tab) => selectTab(tab)} />}
-            {activeTab === 'craft' && <WhatIDoTab />}
-            {activeTab === 'about' && <AboutTab currentYear={displayYear} />}
-            {activeTab === 'contact' && <ContactTab />}
-          </div>
+          {FOLDER_TAB_ORDER.map((tabId) => {
+            const isSelected = activeTab === tabId;
+            return (
+              <div
+                key={tabId}
+                role="tabpanel"
+                id={`folder-panel-${tabId}`}
+                aria-labelledby={`folder-tab-${tabId}`}
+                hidden={!isSelected}
+                className={isSelected ? 'flex flex-1 flex-col' : undefined}
+              >
+                {tabId === 'cover' && <CoverTab onNavigateTab={(tab) => selectTab(tab)} />}
+                {tabId === 'craft' && <WhatIDoTab />}
+                {tabId === 'about' && <AboutTab currentYear={displayYear} />}
+                {tabId === 'contact' && <ContactTab />}
+              </div>
+            );
+          })}
 
           <footer className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-3 font-mono text-[11px] text-[var(--text-muted)]">
             <span>{copy.footer.label}</span>

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Bricolage_Grotesque, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { SITE_URL, buildStructuredData, serializeJsonLd } from '@/lib/seo/structuredData';
 import Providers from './providers';
 import '@/styles/globals.css';
 
@@ -34,6 +35,8 @@ try {
 } catch (e) {}
 `.trim();
 
+const structuredDataJson = serializeJsonLd(buildStructuredData());
+
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
@@ -44,10 +47,15 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://jvalero.dev'),
+  metadataBase: new URL(SITE_URL),
   title: 'Jesús Valero — Software Engineer',
   description:
     'Portfolio of Jesús Valero, Software Engineer building full-stack web applications, workflow automations, and production-ready AI agents.',
+  alternates: {
+    canonical: '/'
+  },
+  authors: [{ name: 'Jesús Valero', url: SITE_URL }],
+  creator: 'Jesús Valero',
   keywords: [
     'Jesús Valero',
     'jvalero',
@@ -57,21 +65,32 @@ export const metadata: Metadata = {
     'AI Agents',
     'Automations'
   ],
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1
+    }
+  },
   openGraph: {
     type: 'website',
-    url: 'https://jvalero.dev',
+    url: SITE_URL,
+    siteName: 'Jesús Valero',
+    locale: 'en_US',
+    alternateLocale: ['es_ES'],
     title: 'Jesús Valero — Software Engineer',
     description:
       'Software Engineer building full-stack web applications, workflow automations, and production-ready AI agents.',
-    images: [{ url: '/img/jesus-valero-ghibli.jpg' }],
     emails: ['jvalerodev@gmail.com']
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Jesús Valero — Software Engineer',
     description:
-      'Software Engineer building full-stack web applications, workflow automations, and production-ready AI agents.',
-    images: ['/img/jesus-valero-ghibli.jpg']
+      'Software Engineer building full-stack web applications, workflow automations, and production-ready AI agents.'
   }
 };
 
@@ -91,6 +110,11 @@ export default function RootLayout({ children }: RootLayoutProps) {
         <script
           id="color-scheme-init"
           dangerouslySetInnerHTML={{ __html: colorSchemeInitScript }}
+        />
+        <script
+          id="structured-data"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: structuredDataJson }}
         />
       </head>
       <body>
