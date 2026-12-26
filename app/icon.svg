@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <style>
+    .folder-body { fill: #1C1A17; stroke: #3A342B; }
+    .folder-tab { fill: #E5B874; }
+    .folder-lip { fill: #F8F4EC; opacity: 0.14; }
+    .monogram { fill: #F8F4EC; }
+    @media (prefers-color-scheme: dark) {
+      .folder-body { fill: #201E1B; stroke: #E5B874; }
+    }
+  </style>
+  <!-- Archival Folder Top Tab -->
+  <path class="folder-tab" d="M8 14C8 10.6863 10.6863 8 14 8H27.2C29.4 8 31.4 9.2 32.5 11.1L34.4 14.4H8V14Z" />
+  <!-- Main Archival Folder Body -->
+  <rect class="folder-body" x="6" y="14" width="52" height="42" rx="8" stroke-width="2" />
+  <!-- Subtle Top Paper Edge Highlight -->
+  <rect class="folder-lip" x="10" y="18" width="44" height="2" rx="1" />
+  <!-- Crisp Geometric JV Monogram -->
+  <path class="monogram" d="M25.5 25V39.2C25.5 44.3 22.3 47 17.5 47C15 47 13 46.2 11.7 45L13.7 41.4C14.6 42.2 15.8 42.7 17.1 42.7C19.3 42.7 20.5 41.4 20.5 39V25H25.5Z" />
+  <path class="monogram" d="M31.2 25H36.6L41.5 40.2L46.4 25H51.6L44.2 46.5H38.6L31.2 25Z" />
+</svg>
