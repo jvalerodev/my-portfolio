@@ -13,12 +13,12 @@ export default function FolderControls() {
     resolvedTheme === 'dark' ? copy.controls.switchToLight : copy.controls.switchToDark;
 
   return (
-    <div className="flex shrink-0 items-center gap-1.5 pb-1.5">
+    <div className="flex shrink-0 items-center gap-1 pb-1.5 sm:gap-1.5">
       <button
         type="button"
         onClick={toggleLocale}
         aria-label={langAriaLabel}
-        className="inline-flex h-9 min-w-10 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2.5 font-mono text-xs font-semibold uppercase text-[var(--text-primary)] transition hover:border-[var(--accent)] cursor-pointer"
+        className="inline-flex h-8 min-w-8 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2 font-mono text-[11px] font-semibold uppercase text-[var(--text-primary)] transition hover:border-[var(--accent)] sm:h-9 sm:min-w-10 sm:px-2.5 sm:text-xs cursor-pointer"
       >
         {locale.toUpperCase()}
       </button>
@@ -27,7 +27,7 @@ export default function FolderControls() {
         type="button"
         onClick={toggleTheme}
         aria-label={themeAriaLabel}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] transition hover:border-[var(--accent)] cursor-pointer"
+        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] transition hover:border-[var(--accent)] sm:h-9 sm:w-9 cursor-pointer"
       >
         {resolvedTheme === 'dark' ? <SunIcon /> : <MoonIcon />}
       </button>

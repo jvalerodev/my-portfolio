@@ -58,10 +58,10 @@ export default function ContactInfo() {
         <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
           {copy.contact.emailLabel}
         </p>
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           <a
             href={`mailto:${DIRECT_EMAIL}`}
-            className="font-mono text-sm font-semibold text-[var(--text-primary)] underline-offset-4 hover:underline truncate"
+            className="break-all font-mono text-xs font-semibold text-[var(--text-primary)] underline-offset-4 hover:underline sm:text-sm"
           >
             {DIRECT_EMAIL}
           </a>

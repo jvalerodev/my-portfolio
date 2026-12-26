@@ -102,8 +102,16 @@
   content: '';
   position: absolute;
   inset: 0 0 auto;
-  height: 2px;
-  background-color: var(--accent);
+  border-block-start: 2px solid var(--accent);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .interactive-lift {

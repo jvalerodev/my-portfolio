@@ -128,7 +128,7 @@ export default function PortfolioFolder({ currentYear }: PortfolioFolderProps) {
           <div
             role="tablist"
             aria-label={copy.tabsAriaLabel}
-            className="relative z-10 -mb-px flex min-w-0 flex-1 flex-nowrap items-end gap-1 overflow-x-auto px-1 pt-1"
+            className="no-scrollbar relative z-10 -mb-px flex min-w-0 flex-1 flex-nowrap items-end gap-0.5 overflow-x-auto px-0.5 pt-1 sm:gap-1 sm:px-1"
           >
             {FOLDER_TAB_ORDER.map((tabId, index) => {
               const isSelected = activeTab === tabId;
@@ -151,7 +151,7 @@ export default function PortfolioFolder({ currentYear }: PortfolioFolderProps) {
                     backgroundColor: styleVars.bg,
                     color: styleVars.fg
                   }}
-                  className={`folder-tab font-display-heading shrink-0 whitespace-nowrap rounded-t-xl border border-[var(--border-paper)] px-3.5 text-xs transition sm:px-5 sm:text-sm cursor-pointer ${
+                  className={`folder-tab font-display-heading shrink-0 whitespace-nowrap rounded-t-xl border border-[var(--border-paper)] px-2.5 text-[11px] transition sm:px-5 sm:text-sm cursor-pointer ${
                     isSelected
                       ? 'border-b-transparent py-2.5 font-bold opacity-100'
                       : 'border-b-[var(--border-paper)] py-2 font-semibold opacity-85 hover:opacity-100'
