@@ -1,6 +1,13 @@
 import { NextResponse } from 'next/server';
-import contactSchema from '@/helpers/yup/contactSchema';
 import transporter from '@/helpers/nodemailer/transporter';
+import { escapeHtml, sanitizeHeader } from '@/helpers/security/escapeHtml';
+import contactSchema, { type ContactFormValues } from '@/helpers/yup/contactSchema';
+
+function isHoneypotTriggered(payload: unknown): boolean {
+  if (!payload || typeof payload !== 'object') return false;
+  const website = (payload as Record<string, unknown>).website;
+  return typeof website === 'string' && website.trim().length > 0;
+}
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -8,39 +15,51 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json(
-      { success: false, msg: 'Invalid request body.' },
-      { status: 400 }
-    );
+    return NextResponse.json({ success: false, msg: 'Invalid request body.' }, { status: 400 });
   }
 
-  let data: { name: string; email: string; subject: string; msg: string };
+  if (isHoneypotTriggered(body)) {
+    return NextResponse.json({
+      success: true,
+      msg: 'Email sent successfully.'
+    });
+  }
+
+  let data: ContactFormValues;
 
   try {
-    data = await contactSchema.validate(body);
+    data = await contactSchema.validate(body, { stripUnknown: true });
   } catch {
     return NextResponse.json(
-      { success: false, msg: 'All fields are required.' },
+      { success: false, msg: 'Please check all required fields.' },
       { status: 400 }
     );
   }
 
-  const { name, email, subject, msg } = data;
+  const safeName = escapeHtml(data.name);
+  const safeEmailHtml = escapeHtml(data.email);
+  const safeEmailHeader = sanitizeHeader(data.email);
+  const safeSubject = sanitizeHeader(data.subject);
+  const safeMsgHtml = escapeHtml(data.msg).replace(/\r?\n/g, '<br />');
+  const recipient = process.env.EMAIL_USER;
 
   try {
     await transporter.sendMail({
-      from: `'My Portfolio 👨‍💻' <${email}>`,
-      to: process.env.EMAIL_USER,
-      subject: `${subject} 📢`,
-      text: 'My Portfolio - Jesús Valero',
+      from: recipient ? `"Jesús Valero Portfolio" <${recipient}>` : '"Jesús Valero Portfolio"',
+      replyTo: safeEmailHeader,
+      to: recipient,
+      subject: `[Portfolio] ${safeSubject}`,
+      text: `${data.msg}\n\n---\nName: ${data.name}\nEmail: ${data.email}`,
       html: `
-        <p>${msg}</p>
-
-        <ul style="padding-left: 0; font-weight: bold;">
-          <p style="margin-bottom: 3px;">Contact Info:</p>
-          <li>Name: <span style="font-weight: normal;">${name}</span></li>
-          <li>Email: <span style="font-weight: normal;">${email}</span></li>
-        </ul>
+        <div style="font-family: sans-serif; line-height: 1.6; color: #1c1a17;">
+          <p>${safeMsgHtml}</p>
+          <hr style="border: none; border-top: 1px solid #ddd5c5; margin: 20px 0;" />
+          <p style="margin: 0 0 6px; font-weight: bold;">Contact Info</p>
+          <ul style="padding-left: 18px; margin: 0;">
+            <li><strong>Name:</strong> ${safeName}</li>
+            <li><strong>Email:</strong> ${safeEmailHtml}</li>
+          </ul>
+        </div>
       `
     });
 
@@ -49,10 +68,7 @@ export async function POST(request: Request) {
       msg: 'Email sent successfully.'
     });
   } catch (error) {
-    console.error(error);
-    return NextResponse.json(
-      { success: false, msg: 'Error sending email.' },
-      { status: 502 }
-    );
+    console.error('Contact route error:', error);
+    return NextResponse.json({ success: false, msg: 'Error sending email.' }, { status: 502 });
   }
 }
