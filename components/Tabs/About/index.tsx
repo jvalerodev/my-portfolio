@@ -52,11 +52,11 @@ export default function AboutTab({ currentYear }: AboutTabProps) {
             </span>
           </div>
 
-          <div className="flex-1 space-y-3.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-5">
+          <div className="flex flex-1 flex-col justify-between gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4 sm:p-5">
             <h3 className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
               {about.workflowTitle}
             </h3>
-            <ol className="space-y-3.5">
+            <ol className="flex flex-1 flex-col justify-between gap-2.5">
               {about.workflow.map((step) => (
                 <li key={step.num} className="flex items-start gap-3">
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--border-warm)] bg-[var(--bg-warm)] font-mono text-[11px] font-bold text-[var(--accent)]">
@@ -87,7 +87,7 @@ export default function AboutTab({ currentYear }: AboutTabProps) {
             </p>
           </div>
 
-          <ul className="divide-y divide-[var(--border-hairline)] rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)]">
+          <ul className="flex flex-1 flex-col justify-evenly divide-y divide-[var(--border-hairline)] rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)]">
             {about.principles.map((item) => (
               <li key={item.title} className="flex items-start gap-3.5 p-3.5">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[var(--border-sage)] bg-[var(--bg-sage)] text-[var(--sage-ink)]">

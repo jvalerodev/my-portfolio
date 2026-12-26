@@ -87,6 +87,7 @@ export interface PortfolioCopy {
     subcopy: string;
     ctaCraft: string;
     ctaContact: string;
+    highlights: readonly { label: string; detail: string }[];
     portraitAlt: string;
     portraitCaptionLeft: string;
     portraitCaptionRight: string;
@@ -119,6 +120,8 @@ export interface PortfolioCopy {
     copied: string;
     copyAriaLabel: string;
     metaRows: readonly { label: string; value: string }[];
+    openToTitle: string;
+    openToItems: readonly string[];
     socialsTitle: string;
     formTitle: string;
     fields: {
@@ -169,6 +172,11 @@ export const dictionary: Record<Locale, PortfolioCopy> = {
         'Ingeniero de software enfocado en crear sistemas completos: aplicaciones web veloces, integraciones automatizadas y flujos inteligentes listos para producción.',
       ctaCraft: 'Ver especialidades',
       ctaContact: 'Conversemos',
+      highlights: [
+        { label: 'End-to-End', detail: 'Apps web & APIs sólidas' },
+        { label: 'AI-Native', detail: 'Agentes y flujos con LLMs' },
+        { label: 'Automatización', detail: 'Procesos sin trabajo manual' }
+      ],
       portraitAlt:
         'Retrato ilustrado estilo Studio Ghibli de Jesús Valero de la cintura hacia arriba',
       portraitCaptionLeft: 'J. Valero',
@@ -241,8 +249,13 @@ export const dictionary: Record<Locale, PortfolioCopy> = {
         },
         {
           num: '03',
-          title: 'Medir & evolucionar',
+          title: 'Medir & verificar',
           desc: 'Pruebas reales, rendimiento verificado y código fácil de mantener.'
+        },
+        {
+          num: '04',
+          title: 'Desplegar & iterar',
+          desc: 'Puesta en producción ordenada, observabilidad y mejora continua con el equipo.'
         }
       ],
       headline: 'Ingeniería con criterio de producto y obsesión por la claridad.',
@@ -283,6 +296,12 @@ export const dictionary: Record<Locale, PortfolioCopy> = {
       metaRows: [
         { label: 'Ubicación', value: 'Venezuela · Remoto (UTC-4)' },
         { label: 'Respuesta habitual', value: 'En menos de 24 horas' }
+      ],
+      openToTitle: 'Ideal para conversar sobre',
+      openToItems: [
+        'Desarrollo de productos web de principio a fin',
+        'Automatizaciones e implementación de agentes IA',
+        'Roles remotos o consultoría de ingeniería'
       ],
       socialsTitle: 'También me encuentras en',
       formTitle: 'Envíame un mensaje',
@@ -342,6 +361,11 @@ export const dictionary: Record<Locale, PortfolioCopy> = {
         'Software engineer crafting end-to-end systems: fast web applications, reliable workflow automations, and production-ready AI agents.',
       ctaCraft: 'Explore specialties',
       ctaContact: "Let's talk",
+      highlights: [
+        { label: 'End-to-End', detail: 'Web apps & resilient APIs' },
+        { label: 'AI-Native', detail: 'Agents & LLM workflows' },
+        { label: 'Automation', detail: 'Zero-friction pipelines' }
+      ],
       portraitAlt: 'Studio Ghibli-style waist-up illustrated portrait of Jesús Valero',
       portraitCaptionLeft: 'J. Valero',
       portraitCaptionRight: 'Software Eng.'
@@ -414,8 +438,13 @@ export const dictionary: Record<Locale, PortfolioCopy> = {
         },
         {
           num: '03',
-          title: 'Measure & evolve',
+          title: 'Measure & verify',
           desc: 'Real tests, verified speed, and calm code built to last.'
+        },
+        {
+          num: '04',
+          title: 'Ship & iterate',
+          desc: 'Smooth production rollouts, clear documentation, and steady iteration.'
         }
       ],
       headline: 'Product-minded engineering shaped by clarity and craft.',
@@ -450,6 +479,12 @@ export const dictionary: Record<Locale, PortfolioCopy> = {
       metaRows: [
         { label: 'Location', value: 'Venezuela · Remote (UTC-4)' },
         { label: 'Typical reply', value: 'Within 24 hours' }
+      ],
+      openToTitle: 'Best fit for',
+      openToItems: [
+        'End-to-end web product engineering',
+        'Workflow automations & AI agent systems',
+        'Remote Software Engineer roles & consulting'
       ],
       socialsTitle: 'Find me elsewhere',
       formTitle: 'Send a message',

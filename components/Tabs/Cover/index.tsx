@@ -50,9 +50,25 @@ export default function CoverTab({ onNavigateTab }: CoverTabProps) {
             {cover.ctaContact}
           </button>
         </div>
+
+        <dl className="grid grid-cols-1 gap-3 border-t border-[var(--border-hairline)] pt-5 sm:grid-cols-3">
+          {cover.highlights.map((item) => (
+            <div
+              key={item.label}
+              className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3.5 py-2.5"
+            >
+              <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--accent)]">
+                {item.label}
+              </dt>
+              <dd className="mt-1 text-xs font-medium leading-snug text-[var(--text-muted)]">
+                {item.detail}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
-      <div className="order-1 mx-auto w-full max-w-[260px] sm:max-w-[300px] lg:order-2 lg:col-span-5 lg:ml-auto lg:mr-0 lg:max-w-[330px]">
+      <div className="order-1 mx-auto w-full max-w-[260px] sm:max-w-[310px] lg:order-2 lg:col-span-5 lg:ml-auto lg:mr-0 lg:max-w-[370px]">
         <figure className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-mat)] p-3 shadow-xl">
           <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg bg-[var(--bg-warm)]">
             <Image

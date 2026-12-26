@@ -38,7 +38,7 @@ export default function ContactForm() {
         />
       </div>
 
-      <div className="space-y-3.5">
+      <div className="flex flex-1 flex-col gap-3.5">
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <div>
             <label
@@ -130,7 +130,7 @@ export default function ContactForm() {
           )}
         </div>
 
-        <div>
+        <div className="flex flex-1 flex-col">
           <label
             htmlFor="contact-msg"
             className="mb-1.5 block text-xs font-semibold text-[var(--text-primary)]"
@@ -144,7 +144,7 @@ export default function ContactForm() {
             placeholder={fields.msgPlaceholder}
             aria-invalid={errors.msg ? 'true' : undefined}
             aria-describedby={errors.msg ? 'contact-msg-error' : undefined}
-            className={`${inputClasses} min-h-28 resize-y`}
+            className={`${inputClasses} min-h-32 flex-1 resize-y`}
             {...register('msg')}
           />
           {errors.msg && (

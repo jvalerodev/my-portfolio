@@ -52,9 +52,9 @@ export default function ContactInfo() {
   };
 
   return (
-    <div className="flex flex-col justify-between gap-4 lg:col-span-5">
+    <div className="flex flex-col justify-between gap-3.5 lg:col-span-5">
       {/* Direct Email Copy Card */}
-      <div className="rounded-2xl border border-[var(--border-clay)] bg-[var(--bg-clay)] p-5 space-y-2.5">
+      <div className="rounded-2xl border border-[var(--border-clay)] bg-[var(--bg-clay)] p-4 space-y-2">
         <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
           {copy.contact.emailLabel}
         </p>
@@ -80,28 +80,49 @@ export default function ContactInfo() {
       {/* Location & Response Time */}
       <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] divide-y divide-[var(--border-hairline)]">
         {copy.contact.metaRows.map((row) => (
-          <div key={row.label} className="px-5 py-4">
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
+          <div key={row.label} className="px-4 py-3">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
               {row.label}
             </p>
-            <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">{row.value}</p>
+            <p className="mt-0.5 text-sm font-semibold text-[var(--text-primary)]">{row.value}</p>
           </div>
         ))}
       </div>
 
+      {/* Best Fit / Topics Card */}
+      <div className="flex-1 rounded-2xl border border-[var(--border-sage)] bg-[var(--bg-sage)] p-4 space-y-2">
+        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--sage-ink)]">
+          {copy.contact.openToTitle}
+        </p>
+        <ul className="space-y-1.5">
+          {copy.contact.openToItems.map((item) => (
+            <li
+              key={item}
+              className="flex items-start gap-2 text-xs leading-snug text-[var(--text-primary)]"
+            >
+              <span
+                className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]"
+                aria-hidden="true"
+              />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
       {/* Social Links: GitHub & LinkedIn ONLY */}
-      <div className="space-y-2.5">
-        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
+      <div className="space-y-2">
+        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
           {copy.contact.socialsTitle}
         </p>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {SOCIAL_LINKS.map((link) => (
             <a
               key={link.id}
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="interactive-lift flex min-h-14 items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3.5 py-3 text-[var(--text-primary)]"
+              className="interactive-lift flex min-h-13 items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3.5 py-2.5 text-[var(--text-primary)]"
             >
               <div className="flex min-w-0 items-center gap-2.5">
                 <span className="text-[var(--accent)]">
