@@ -13,7 +13,7 @@ export default function CoverTab({ onNavigateTab }: CoverTabProps) {
   const { cover } = copy;
 
   return (
-    <div className="panel-reveal grid grid-cols-1 items-center gap-8 py-2 sm:py-4 lg:grid-cols-12 lg:gap-10">
+    <div className="panel-reveal my-auto grid flex-1 grid-cols-1 items-center gap-8 py-2 sm:py-3 lg:grid-cols-12 lg:gap-10 lg:py-0">
       <div className="order-2 space-y-5 lg:order-1 lg:col-span-7">
         <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
           <span className="h-2 w-2 rounded-full bg-[var(--status-green)]" aria-hidden="true" />
@@ -52,7 +52,7 @@ export default function CoverTab({ onNavigateTab }: CoverTabProps) {
         </div>
       </div>
 
-      <div className="order-1 mx-auto w-full max-w-[260px] sm:max-w-[300px] lg:order-2 lg:col-span-5 lg:max-w-none">
+      <div className="order-1 mx-auto w-full max-w-[260px] sm:max-w-[300px] lg:order-2 lg:col-span-5 lg:ml-auto lg:mr-0 lg:max-w-[330px]">
         <figure className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-mat)] p-3 shadow-xl">
           <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg bg-[var(--bg-warm)]">
             <Image

@@ -18,7 +18,7 @@ export default function FolderControls() {
         type="button"
         onClick={toggleLocale}
         aria-label={langAriaLabel}
-        className="inline-flex h-8 min-w-8 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2 font-mono text-[11px] font-semibold uppercase text-[var(--text-primary)] transition hover:border-[var(--accent)] sm:h-9 sm:min-w-10 sm:px-2.5 sm:text-xs cursor-pointer"
+        className="inline-flex h-8 min-w-7 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-1.5 font-mono text-[10px] font-semibold uppercase text-[var(--text-primary)] transition hover:border-[var(--accent)] sm:h-9 sm:min-w-10 sm:px-2.5 sm:text-xs cursor-pointer"
       >
         {locale.toUpperCase()}
       </button>
