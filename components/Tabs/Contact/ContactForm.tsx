@@ -9,7 +9,7 @@ export default function ContactForm() {
   const { fields } = copy.contact;
 
   const inputClasses =
-    'min-h-12 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-input)] px-3.5 py-2.5 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/75 transition-colors focus:border-[var(--accent)]';
+    'min-h-12 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-input)] px-3.5 py-2.5 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/75 transition-colors focus:border-[var(--accent)] aria-[invalid=true]:border-[var(--status-error)]';
 
   return (
     <form
@@ -32,6 +32,7 @@ export default function ContactForm() {
           id="contact-website"
           type="text"
           tabIndex={-1}
+          aria-hidden="true"
           autoComplete="off"
           {...register('website')}
         />
@@ -158,17 +159,16 @@ export default function ContactForm() {
       </div>
 
       {result && (
-        <div
-          role="status"
+        <output
           aria-live="polite"
-          className={`rounded-xl border px-4 py-3 text-sm font-medium ${
+          className={`block rounded-xl border px-4 py-3 text-sm font-medium ${
             result.success
               ? 'border-[var(--border-sage)] bg-[var(--bg-sage)] text-[var(--sage-ink)]'
               : 'border-[var(--status-error)]/40 bg-[var(--status-error)]/10 text-[var(--status-error)]'
           }`}
         >
           {result.msg}
-        </div>
+        </output>
       )}
 
       <div className="flex justify-end pt-1">

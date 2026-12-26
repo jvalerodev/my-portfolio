@@ -1,12 +1,22 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import Providers from '@/app/providers';
+import Providers, { useLocale } from '@/app/providers';
 import ContactTab from '../index';
 
-function renderContact() {
+function LocaleToggleHarness() {
+  const { toggleLocale } = useLocale();
+  return (
+    <button type="button" onClick={toggleLocale}>
+      Toggle locale
+    </button>
+  );
+}
+
+function renderContact(withLocaleToggle = false) {
   return render(
     <Providers>
+      {withLocaleToggle && <LocaleToggleHarness />}
       <ContactTab />
     </Providers>
   );
@@ -42,6 +52,7 @@ describe('ContactTab & ContactForm', () => {
     expect(text).not.toMatch(/instagram/i);
     expect(text).not.toMatch(/facebook/i);
     expect(text).not.toMatch(/412\s*765/);
+    expect(text).not.toMatch(/available/i);
   });
 
   it('copies email to clipboard and announces copied state', async () => {
@@ -61,18 +72,46 @@ describe('ContactTab & ContactForm', () => {
     expect(screen.getByText('Copied!')).toBeInTheDocument();
   });
 
-  it('renders accessible labels and shows aria-invalid + aria-describedby errors on empty submit', async () => {
+  it('does not falsely announce copied when clipboard API is unavailable or rejects', async () => {
     const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', {
+      value: undefined,
+      configurable: true
+    });
+
     renderContact();
+
+    const copyBtn = screen.getByRole('button', { name: /copy email address/i });
+    await user.click(copyBtn);
+    expect(screen.queryByText('Copied!')).not.toBeInTheDocument();
+    expect(screen.getByText('Copy')).toBeInTheDocument();
+
+    const writeText = vi.fn().mockRejectedValue(new DOMException('Denied', 'NotAllowedError'));
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true
+    });
+
+    await user.click(copyBtn);
+    expect(writeText).toHaveBeenCalledWith('jvalerodev@gmail.com');
+    expect(screen.queryByText('Copied!')).not.toBeInTheDocument();
+  });
+
+  it('renders accessible labels, hidden honeypot, focuses first invalid field, and updates errors on locale switch', async () => {
+    const user = userEvent.setup();
+    const { container } = renderContact(true);
 
     const nameInput = screen.getByLabelText(/name/i);
     const emailInput = screen.getByLabelText(/^email address/i);
     const subjectInput = screen.getByLabelText(/subject/i);
     const msgInput = screen.getByLabelText(/^message/i);
+    const honeypot = container.querySelector('input[name="website"]');
 
     expect(emailInput).toHaveAttribute('type', 'email');
     expect(emailInput).toHaveAttribute('autocomplete', 'email');
     expect(nameInput).toHaveAttribute('autocomplete', 'name');
+    expect(honeypot).toHaveAttribute('tabindex', '-1');
+    expect(honeypot).toHaveAttribute('aria-hidden', 'true');
 
     await user.click(screen.getByRole('button', { name: /send message/i }));
 
@@ -85,9 +124,44 @@ describe('ContactTab & ContactForm', () => {
 
     expect(screen.getByText('Name is required.')).toBeInTheDocument();
     expect(nameInput).toHaveAttribute('aria-describedby', 'contact-name-error');
+    expect(nameInput).toHaveFocus();
+
+    // Switching locale to Spanish re-validates active errors in Spanish
+    await user.click(screen.getByRole('button', { name: /toggle locale/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('El nombre es obligatorio.')).toBeInTheDocument();
+    });
+    expect(screen.queryByText('Name is required.')).not.toBeInTheDocument();
   });
 
-  it('disables submit while in-flight to prevent double-posts and announces success via role="status"', async () => {
+  it('re-validates only errored fields on locale switch without flagging untouched fields', async () => {
+    const user = userEvent.setup();
+    renderContact(true);
+
+    const nameInput = screen.getByLabelText(/name/i);
+    const emailInput = screen.getByLabelText(/^email address/i);
+    const subjectInput = screen.getByLabelText(/subject/i);
+
+    await user.click(nameInput);
+    await user.click(screen.getByRole('heading', { name: /send a message/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Name is required.')).toBeInTheDocument();
+    });
+    expect(emailInput).not.toHaveAttribute('aria-invalid', 'true');
+    expect(subjectInput).not.toHaveAttribute('aria-invalid', 'true');
+
+    await user.click(screen.getByRole('button', { name: /toggle locale/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('El nombre es obligatorio.')).toBeInTheDocument();
+    });
+    expect(emailInput).not.toHaveAttribute('aria-invalid', 'true');
+    expect(subjectInput).not.toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('disables submit while in-flight to prevent double-posts and announces success via semantic <output>', async () => {
     const user = userEvent.setup();
     let resolveFetch!: (value: Response) => void;
     const fetchMock = vi.fn().mockImplementation(
@@ -123,7 +197,9 @@ describe('ContactTab & ContactForm', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByRole('status')).toHaveTextContent(/message sent successfully/i);
+      const status = screen.getByRole('status');
+      expect(status.tagName).toBe('OUTPUT');
+      expect(status).toHaveTextContent(/message sent successfully/i);
     });
     expect(submitButton).not.toBeDisabled();
   });

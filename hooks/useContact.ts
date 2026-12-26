@@ -11,26 +11,31 @@ export interface ContactResult {
   msg: string;
 }
 
+type ContactFeedbackKind = 'success' | 'error' | 'networkError';
+
 const FEEDBACK_TIMEOUT_MS = 5000;
 
 export default function useContact() {
-  const { copy } = useLocale();
-  const [result, setResult] = useState<ContactResult | null>(null);
+  const { locale, copy } = useLocale();
+  const [feedbackKind, setFeedbackKind] = useState<ContactFeedbackKind | null>(null);
   const [loading, setLoading] = useState(false);
   const inFlightRef = useRef(false);
+  const mountedRef = useRef(true);
 
   const schema = useMemo(
     () => createContactSchema(copy.contact.validation),
     [copy.contact.validation]
   );
+  const resolver = useMemo(() => yupResolver(schema), [schema]);
 
   const {
     register,
     formState: { errors },
     handleSubmit,
-    reset
+    reset,
+    trigger
   } = useForm<ContactFormValues>({
-    resolver: yupResolver(schema),
+    resolver,
     mode: 'onBlur',
     reValidateMode: 'onChange',
     defaultValues: {
@@ -42,11 +47,35 @@ export default function useContact() {
     }
   });
 
+  const errorsRef = useRef(errors);
+  const previousLocaleRef = useRef(locale);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    errorsRef.current = errors;
+  }, [errors]);
+
+  useEffect(() => {
+    if (previousLocaleRef.current === locale) return;
+    previousLocaleRef.current = locale;
+
+    const erroredFields = Object.keys(errorsRef.current) as Array<keyof ContactFormValues>;
+    if (erroredFields.length > 0) {
+      void trigger(erroredFields);
+    }
+  }, [locale, trigger]);
+
   const onSubmit = async (data: ContactFormValues) => {
     if (inFlightRef.current) return;
     inFlightRef.current = true;
     setLoading(true);
-    setResult(null);
+    setFeedbackKind(null);
 
     try {
       const response = await fetch('/api/contact', {
@@ -62,31 +91,48 @@ export default function useContact() {
         payload = null;
       }
 
+      if (!mountedRef.current) return;
+
       if (response.ok && payload?.success) {
-        setResult({ success: true, msg: copy.contact.feedback.success });
+        setFeedbackKind('success');
         reset();
       } else {
-        setResult({ success: false, msg: copy.contact.feedback.error });
+        setFeedbackKind('error');
       }
     } catch {
-      setResult({ success: false, msg: copy.contact.feedback.networkError });
+      if (mountedRef.current) {
+        setFeedbackKind('networkError');
+      }
     } finally {
       inFlightRef.current = false;
-      setLoading(false);
+      if (mountedRef.current) {
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
-    if (!result) return;
+    if (!feedbackKind) return;
 
     const timerId = window.setTimeout(() => {
-      setResult(null);
+      setFeedbackKind(null);
     }, FEEDBACK_TIMEOUT_MS);
 
     return () => {
       window.clearTimeout(timerId);
     };
-  }, [result]);
+  }, [feedbackKind]);
+
+  const result = useMemo<ContactResult | null>(
+    () =>
+      feedbackKind
+        ? {
+            success: feedbackKind === 'success',
+            msg: copy.contact.feedback[feedbackKind]
+          }
+        : null,
+    [feedbackKind, copy.contact.feedback]
+  );
 
   return {
     result,

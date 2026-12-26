@@ -17,27 +17,37 @@ export default function ContactInfo() {
   const { copy } = useLocale();
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | null>(null);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
+        timerRef.current = null;
       }
     };
   }, []);
 
   const handleCopy = async () => {
+    if (!navigator.clipboard?.writeText) {
+      return;
+    }
+
     try {
-      await navigator.clipboard?.writeText(DIRECT_EMAIL);
+      await navigator.clipboard.writeText(DIRECT_EMAIL);
+      if (!mountedRef.current) return;
       setCopied(true);
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
       }
       timerRef.current = window.setTimeout(() => {
         setCopied(false);
+        timerRef.current = null;
       }, COPY_FEEDBACK_MS);
     } catch {
-      // Clipboard API unavailable in restricted environments
+      // Clipboard API unavailable or permission denied in restricted environments
     }
   };
 
@@ -91,9 +101,9 @@ export default function ContactInfo() {
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="interactive-lift flex min-h-14 items-center justify-between gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] px-4 py-3 text-[var(--text-primary)]"
+              className="interactive-lift flex min-h-14 items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3.5 py-3 text-[var(--text-primary)]"
             >
-              <div className="flex min-w-0 items-center gap-3">
+              <div className="flex min-w-0 items-center gap-2.5">
                 <span className="text-[var(--accent)]">
                   {link.id === 'github' ? <GitHubIcon /> : <LinkedInIcon />}
                 </span>
