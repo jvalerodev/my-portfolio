@@ -28,7 +28,11 @@ describe('POST /api/contact', () => {
   });
 
   afterEach(() => {
-    process.env.EMAIL_USER = originalEmailUser;
+    if (originalEmailUser === undefined) {
+      delete process.env.EMAIL_USER;
+    } else {
+      process.env.EMAIL_USER = originalEmailUser;
+    }
   });
 
   it('returns 400 on malformed JSON body', async () => {
@@ -40,12 +44,41 @@ describe('POST /api/contact', () => {
     expect(sendMailMock).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['array', []],
+    ['null', null],
+    ['string', '"hello"']
+  ])('returns 400 on non-object JSON body (%s)', async (_label, payload) => {
+    const response = await POST(buildRequest(payload));
+    const json = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(json).toEqual({ success: false, msg: 'Invalid request body.' });
+    expect(sendMailMock).not.toHaveBeenCalled();
+  });
+
   it('returns 400 when required fields are missing or email is invalid', async () => {
     const response = await POST(
       buildRequest({
         name: 'Alex',
         email: 'not-an-email',
         subject: '',
+        msg: 'Hello'
+      })
+    );
+    const json = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(json.success).toBe(false);
+    expect(sendMailMock).not.toHaveBeenCalled();
+  });
+
+  it('returns 400 when subject contains only control characters', async () => {
+    const response = await POST(
+      buildRequest({
+        name: 'Alex',
+        email: 'alex@example.com',
+        subject: '\u0000\u0007',
         msg: 'Hello'
       })
     );
@@ -73,13 +106,13 @@ describe('POST /api/contact', () => {
     expect(sendMailMock).not.toHaveBeenCalled();
   });
 
-  it('escapes HTML in body, sanitizes headers, and uses EMAIL_USER as from with replyTo', async () => {
+  it('escapes HTML in body, converts newlines to <br />, sanitizes headers, and uses EMAIL_USER as from with replyTo', async () => {
     const response = await POST(
       buildRequest({
         name: '<b>Alex</b> & "Co"',
-        email: 'alex@example.com',
+        email: "o'reilly@example.com",
         subject: 'Project\r\nBcc: attacker@evil.com',
-        msg: '<script>alert(1)</script>\nHello!'
+        msg: '<script>alert(1)</script>\r\nLine 2\nLine 3\rLine 4'
       })
     );
     const json = await response.json();
@@ -90,14 +123,53 @@ describe('POST /api/contact', () => {
 
     const mailOptions = sendMailMock.mock.calls[0]?.[0];
     expect(mailOptions).toBeDefined();
-    expect(mailOptions?.from).toContain('jvalerodev@gmail.com');
-    expect(mailOptions?.from).not.toContain('alex@example.com');
-    expect(mailOptions?.replyTo).toBe('alex@example.com');
+    expect(mailOptions?.from).toBe('"Jesús Valero Portfolio" <jvalerodev@gmail.com>');
+    expect(mailOptions?.from).not.toContain("o'reilly@example.com");
+    expect(mailOptions?.replyTo).toBe("o'reilly@example.com");
     expect(mailOptions?.to).toBe('jvalerodev@gmail.com');
+    expect(mailOptions?.subject).toBe('[Portfolio] Project Bcc: attacker@evil.com');
     expect(mailOptions?.subject).not.toMatch(/[\r\n]/);
     expect(String(mailOptions?.html)).not.toContain('<script>');
-    expect(String(mailOptions?.html)).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
+    expect(String(mailOptions?.html)).toContain(
+      '&lt;script&gt;alert(1)&lt;/script&gt;<br />Line 2<br />Line 3<br />Line 4'
+    );
     expect(String(mailOptions?.html)).toContain('&lt;b&gt;Alex&lt;/b&gt; &amp; &quot;Co&quot;');
+    expect(String(mailOptions?.html)).toContain('o&#39;reilly@example.com');
+  });
+
+  it('returns 500 without calling sendMail when EMAIL_USER is missing or blank', async () => {
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    delete process.env.EMAIL_USER;
+
+    const missingRes = await POST(
+      buildRequest({
+        name: 'Alex Rivera',
+        email: 'alex@example.com',
+        subject: 'Hello',
+        msg: 'Testing unconfigured env'
+      })
+    );
+    const missingJson = await missingRes.json();
+
+    expect(missingRes.status).toBe(500);
+    expect(missingJson.success).toBe(false);
+    expect(sendMailMock).not.toHaveBeenCalled();
+
+    process.env.EMAIL_USER = '   \r\n  ';
+    const blankRes = await POST(
+      buildRequest({
+        name: 'Alex Rivera',
+        email: 'alex@example.com',
+        subject: 'Hello',
+        msg: 'Testing blank env'
+      })
+    );
+    const blankJson = await blankRes.json();
+
+    expect(blankRes.status).toBe(500);
+    expect(blankJson.success).toBe(false);
+    expect(sendMailMock).not.toHaveBeenCalled();
+    consoleErrorSpy.mockRestore();
   });
 
   it('returns 502 when Nodemailer fails to send', async () => {

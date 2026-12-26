@@ -3,9 +3,12 @@ import transporter from '@/helpers/nodemailer/transporter';
 import { escapeHtml, sanitizeHeader } from '@/helpers/security/escapeHtml';
 import contactSchema, { type ContactFormValues } from '@/helpers/yup/contactSchema';
 
-function isHoneypotTriggered(payload: unknown): boolean {
-  if (!payload || typeof payload !== 'object') return false;
-  const website = (payload as Record<string, unknown>).website;
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isHoneypotTriggered(payload: Record<string, unknown>): boolean {
+  const website = payload.website;
   return typeof website === 'string' && website.trim().length > 0;
 }
 
@@ -15,6 +18,10 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
+    return NextResponse.json({ success: false, msg: 'Invalid request body.' }, { status: 400 });
+  }
+
+  if (!isPlainObject(body)) {
     return NextResponse.json({ success: false, msg: 'Invalid request body.' }, { status: 400 });
   }
 
@@ -40,12 +47,26 @@ export async function POST(request: Request) {
   const safeEmailHtml = escapeHtml(data.email);
   const safeEmailHeader = sanitizeHeader(data.email);
   const safeSubject = sanitizeHeader(data.subject);
-  const safeMsgHtml = escapeHtml(data.msg).replace(/\r?\n/g, '<br />');
-  const recipient = process.env.EMAIL_USER;
+
+  if (!safeSubject || !safeEmailHeader) {
+    return NextResponse.json(
+      { success: false, msg: 'Please check all required fields.' },
+      { status: 400 }
+    );
+  }
+
+  const recipient = sanitizeHeader(process.env.EMAIL_USER ?? '');
+
+  if (!recipient) {
+    console.error('Contact route misconfiguration: EMAIL_USER is not set.');
+    return NextResponse.json({ success: false, msg: 'Error sending email.' }, { status: 500 });
+  }
+
+  const safeMsgHtml = escapeHtml(data.msg).replace(/\r\n|\r|\n/g, '<br />');
 
   try {
     await transporter.sendMail({
-      from: recipient ? `"Jesús Valero Portfolio" <${recipient}>` : '"Jesús Valero Portfolio"',
+      from: `"Jesús Valero Portfolio" <${recipient}>`,
       replyTo: safeEmailHeader,
       to: recipient,
       subject: `[Portfolio] ${safeSubject}`,
