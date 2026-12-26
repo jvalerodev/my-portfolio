@@ -89,18 +89,21 @@
   background-size: 22px 22px;
 }
 
-.folder-tab[aria-selected='true'] {
+.folder-tab {
   position: relative;
+  overflow: hidden;
+}
+
+.folder-tab[aria-selected='true'] {
   z-index: 10;
-  margin-block-end: -1px;
 }
 
 .folder-tab[aria-selected='true']::before {
   content: '';
   position: absolute;
   inset: 0 0 auto;
-  border-block-start: 2px solid var(--accent);
-  border-radius: 0.75rem 0.75rem 0 0;
+  height: 2px;
+  background-color: var(--accent);
 }
 
 .interactive-lift {

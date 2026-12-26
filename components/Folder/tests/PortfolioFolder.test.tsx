@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Providers from '@/app/providers';
@@ -39,9 +39,34 @@ describe('PortfolioFolder', () => {
       name: /Studio Ghibli-style waist-up illustrated portrait of Jesús Valero/i
     });
     expect(portrait).toBeInTheDocument();
+    expect(portrait).toHaveClass('object-cover', 'object-top');
+    expect(portrait).toHaveAttribute('sizes', '(max-width: 768px) 260px, 340px');
+    expect(portrait).not.toHaveAttribute('width', '960');
+    expect(portrait).not.toHaveAttribute('height', '1280');
+
+    // Verify ARIA tablist, roving tabIndex, aria-controls, and aria-labelledby
+    const tablist = screen.getByRole('tablist', { name: 'Portfolio sections' });
+    expect(tablist).toBeInTheDocument();
+    const panel = screen.getByRole('tabpanel');
+    expect(coverTab).toHaveAttribute('tabIndex', '0');
+    expect(coverTab).toHaveAttribute('aria-controls', panel.id);
+    expect(panel).toHaveAttribute('aria-labelledby', coverTab.id);
+    for (const inactiveName of ['What I Do', 'About', 'Contact']) {
+      const inactiveTab = screen.getByRole('tab', { name: inactiveName });
+      expect(inactiveTab).toHaveAttribute('aria-selected', 'false');
+      expect(inactiveTab).toHaveAttribute('tabIndex', '-1');
+      expect(inactiveTab).not.toHaveAttribute('aria-controls');
+    }
+
+    const craftTab = screen.getByRole('tab', { name: 'What I Do' });
+    const scrollSpy = vi.fn();
+    craftTab.scrollIntoView = scrollSpy;
 
     await user.click(screen.getByRole('button', { name: /Explore specialties/i }));
-    expect(screen.getByRole('tab', { name: 'What I Do' })).toHaveAttribute('aria-selected', 'true');
+    expect(craftTab).toHaveAttribute('aria-selected', 'true');
+    expect(craftTab).toHaveAttribute('tabIndex', '0');
+    expect(craftTab).toHaveAttribute('aria-controls', screen.getByRole('tabpanel').id);
+    expect(scrollSpy).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' });
     expect(window.location.hash).toBe('#craft');
 
     await user.click(screen.getByRole('tab', { name: 'Cover' }));
@@ -80,7 +105,7 @@ describe('PortfolioFolder', () => {
     expect(contactTab).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('handles valid URL hashes and falls back safely to Cover on unknown hash', () => {
+  it('handles valid URL hashes, hashchange events, and falls back safely to Cover on unknown hash', () => {
     window.history.replaceState(null, '', '/#unknown');
     const { unmount } = renderFolder(2026);
     expect(screen.getByRole('tab', { name: 'Cover' })).toHaveAttribute('aria-selected', 'true');
@@ -90,6 +115,37 @@ describe('PortfolioFolder', () => {
     renderFolder(2026);
     expect(screen.getByRole('tab', { name: 'About' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText('5+ years')).toBeInTheDocument();
+
+    act(() => {
+      window.location.hash = '#craft';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    expect(screen.getByRole('tab', { name: 'What I Do' })).toHaveAttribute('aria-selected', 'true');
+
+    act(() => {
+      window.location.hash = '#does-not-exist';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    expect(screen.getByRole('tab', { name: 'Cover' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('switches tabs cleanly in memory even when history.replaceState throws SecurityError', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(window.history, 'replaceState').mockImplementation(() => {
+      throw new DOMException('Blocked', 'SecurityError');
+    });
+
+    renderFolder(2026);
+    expect(screen.getByRole('tab', { name: 'Cover' })).toHaveAttribute('aria-selected', 'true');
+
+    await user.click(screen.getByRole('tab', { name: 'About' }));
+    expect(screen.getByRole('tab', { name: 'About' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText('5+ years')).toBeInTheDocument();
+
+    const aboutTab = screen.getByRole('tab', { name: 'About' });
+    aboutTab.focus();
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByRole('tab', { name: 'Contact' })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('toggles language ES/EN and theme cleanly even when localStorage throws SecurityError', async () => {

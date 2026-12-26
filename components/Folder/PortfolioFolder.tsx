@@ -25,19 +25,32 @@ function parseTabFromHash(hash: string): FolderTabId {
 }
 
 const hashListeners = new Set<() => void>();
+let memoryFallback: { hashAtWrite: string; tab: FolderTabId } | null = null;
 
 function subscribeHash(callback: () => void): () => void {
   hashListeners.add(callback);
-  const onHashChange = () => callback();
-  window.addEventListener('hashchange', onHashChange);
+  const onLocationChange = () => {
+    memoryFallback = null;
+    callback();
+  };
+  window.addEventListener('hashchange', onLocationChange);
+  window.addEventListener('popstate', onLocationChange);
   return () => {
     hashListeners.delete(callback);
-    window.removeEventListener('hashchange', onHashChange);
+    window.removeEventListener('hashchange', onLocationChange);
+    window.removeEventListener('popstate', onLocationChange);
   };
 }
 
 function getHashTabSnapshot(): FolderTabId {
-  return parseTabFromHash(window.location.hash);
+  const currentHash = window.location.hash;
+  if (memoryFallback) {
+    if (currentHash === memoryFallback.hashAtWrite) {
+      return memoryFallback.tab;
+    }
+    memoryFallback = null;
+  }
+  return parseTabFromHash(currentHash);
 }
 
 function getServerTabSnapshot(): FolderTabId {
@@ -47,7 +60,16 @@ function getServerTabSnapshot(): FolderTabId {
 function writeHashTab(tab: FolderTabId): void {
   const nextHash = `#${tab}`;
   if (window.location.hash !== nextHash) {
-    window.history.replaceState(null, '', nextHash);
+    try {
+      window.history.replaceState(null, '', nextHash);
+    } catch {
+      // Restricted environments (e.g. sandboxed iframes) may disallow replaceState
+    }
+  }
+  if (parseTabFromHash(window.location.hash) === tab) {
+    memoryFallback = null;
+  } else {
+    memoryFallback = { hashAtWrite: window.location.hash, tab };
   }
   for (const listener of hashListeners) {
     listener();
@@ -65,14 +87,14 @@ export default function PortfolioFolder({ currentYear }: PortfolioFolderProps) {
 
   const selectTab = useCallback((tab: FolderTabId, shouldFocus = false) => {
     writeHashTab(tab);
+    const target = tabRefs.current[tab];
     if (shouldFocus) {
-      const target = tabRefs.current[tab];
       target?.focus();
-      target?.scrollIntoView?.({
-        block: 'nearest',
-        inline: 'nearest'
-      });
     }
+    target?.scrollIntoView?.({
+      block: 'nearest',
+      inline: 'nearest'
+    });
   }, []);
 
   const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -100,13 +122,13 @@ export default function PortfolioFolder({ currentYear }: PortfolioFolderProps) {
 
   return (
     <div className="flex min-h-dvh flex-col justify-center px-3 py-5 sm:px-6 sm:py-10">
-      <div className="mx-auto w-full max-w-5xl">
+      <div className="mx-auto w-full max-w-[960px]">
         {/* Top Bar: Single-Row Scrollable Folder Tabs + Theme/Language Controls */}
         <header className="flex items-end justify-between gap-2 px-1 sm:px-2">
           <div
             role="tablist"
             aria-label={copy.tabsAriaLabel}
-            className="flex min-w-0 flex-1 flex-nowrap items-end gap-1 overflow-x-auto"
+            className="relative z-10 -mb-px flex min-w-0 flex-1 flex-nowrap items-end gap-1 overflow-x-auto px-1 pt-1"
           >
             {FOLDER_TAB_ORDER.map((tabId, index) => {
               const isSelected = activeTab === tabId;
@@ -121,6 +143,7 @@ export default function PortfolioFolder({ currentYear }: PortfolioFolderProps) {
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
+                  aria-controls={isSelected ? `folder-panel-${tabId}` : undefined}
                   tabIndex={isSelected ? 0 : -1}
                   onClick={() => selectTab(tabId)}
                   onKeyDown={(event) => handleTabKeyDown(event, index)}
@@ -128,10 +151,10 @@ export default function PortfolioFolder({ currentYear }: PortfolioFolderProps) {
                     backgroundColor: styleVars.bg,
                     color: styleVars.fg
                   }}
-                  className={`folder-tab font-display-heading shrink-0 whitespace-nowrap rounded-t-xl border border-b-0 border-[var(--border-paper)] px-3.5 text-xs transition sm:px-5 sm:text-sm cursor-pointer ${
+                  className={`folder-tab font-display-heading shrink-0 whitespace-nowrap rounded-t-xl border border-[var(--border-paper)] px-3.5 text-xs transition sm:px-5 sm:text-sm cursor-pointer ${
                     isSelected
-                      ? 'py-2.5 font-bold opacity-100'
-                      : 'py-2 font-semibold opacity-85 hover:opacity-100'
+                      ? 'border-b-transparent py-2.5 font-bold opacity-100'
+                      : 'border-b-[var(--border-paper)] py-2 font-semibold opacity-85 hover:opacity-100'
                   }`}
                 >
                   {copy.tabs[tabId]}

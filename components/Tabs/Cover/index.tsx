@@ -37,9 +37,10 @@ export default function CoverTab({ onNavigateTab }: CoverTabProps) {
           <button
             type="button"
             onClick={() => onNavigateTab('craft')}
-            className="inline-flex min-h-12 items-center justify-center rounded-full bg-[var(--btn-primary-bg)] px-6 py-2.5 text-sm font-bold text-[var(--btn-primary-fg)] transition hover:opacity-90 cursor-pointer"
+            className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-[var(--btn-primary-bg)] px-6 py-2.5 text-sm font-bold text-[var(--btn-primary-fg)] transition hover:opacity-90 cursor-pointer"
           >
-            {cover.ctaCraft} →
+            <span>{cover.ctaCraft}</span>
+            <span aria-hidden="true">→</span>
           </button>
           <button
             type="button"
@@ -57,11 +58,10 @@ export default function CoverTab({ onNavigateTab }: CoverTabProps) {
             <Image
               src="/img/jesus-valero-ghibli.jpg"
               alt={cover.portraitAlt}
-              width={960}
-              height={1280}
+              fill
               priority
               sizes="(max-width: 768px) 260px, 340px"
-              className="h-full w-full object-cover object-top"
+              className="object-cover object-top"
             />
           </div>
           <figcaption className="flex items-center justify-between px-1 pt-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--text-muted)]">
