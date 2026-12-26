@@ -221,4 +221,23 @@ describe('PortfolioFolder', () => {
       expect(panelTextByTab[other]).not.toContain('Venezuela');
     }
   });
+
+  it('automatically updates JV-YY, copyright year, and experience years when calendar year advances', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2027-01-02T12:00:00Z'));
+
+    try {
+      const user = userEvent.setup();
+      renderFolder(2026);
+
+      expect(screen.getByText('FILE // JV-27')).toBeInTheDocument();
+      expect(screen.getByText('© 2027')).toBeInTheDocument();
+
+      await user.click(screen.getByRole('tab', { name: 'About' }));
+      expect(screen.getByText('6+ years')).toBeInTheDocument();
+      expect(screen.getByText('2021 — 2027')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

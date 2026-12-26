@@ -57,6 +57,14 @@ function getServerTabSnapshot(): FolderTabId {
   return 'cover';
 }
 
+function subscribeNoop(): () => void {
+  return () => {};
+}
+
+function getClientYearSnapshot(): number {
+  return new Date().getFullYear();
+}
+
 function writeHashTab(tab: FolderTabId): void {
   const nextHash = `#${tab}`;
   if (window.location.hash !== nextHash) {
@@ -83,6 +91,8 @@ interface PortfolioFolderProps {
 export default function PortfolioFolder({ currentYear }: PortfolioFolderProps) {
   const { copy } = useLocale();
   const activeTab = useSyncExternalStore(subscribeHash, getHashTabSnapshot, getServerTabSnapshot);
+  const displayYear = useSyncExternalStore(subscribeNoop, getClientYearSnapshot, () => currentYear);
+  const yearSuffix = String(displayYear).slice(-2);
   const tabRefs = useRef<Partial<Record<FolderTabId, HTMLButtonElement | null>>>({});
 
   const selectTab = useCallback((tab: FolderTabId, shouldFocus = false) => {
@@ -176,14 +186,8 @@ export default function PortfolioFolder({ currentYear }: PortfolioFolderProps) {
             })}
           </div>
 
-          <div className="relative z-10 flex shrink-0 items-center gap-3 pr-1 sm:pr-2">
-            <span
-              aria-hidden="true"
-              className="hidden pb-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--text-muted)] md:inline"
-            >
-              FILE // JV-{String(currentYear).slice(-2)}
-            </span>
-            <FolderControls />
+          <div className="relative z-10 flex shrink-0 items-end pr-0.5 sm:pr-2">
+            <FolderControls yearSuffix={yearSuffix} />
           </div>
         </header>
 
@@ -215,13 +219,13 @@ export default function PortfolioFolder({ currentYear }: PortfolioFolderProps) {
           >
             {activeTab === 'cover' && <CoverTab onNavigateTab={(tab) => selectTab(tab)} />}
             {activeTab === 'craft' && <WhatIDoTab />}
-            {activeTab === 'about' && <AboutTab currentYear={currentYear} />}
+            {activeTab === 'about' && <AboutTab currentYear={displayYear} />}
             {activeTab === 'contact' && <ContactTab />}
           </div>
 
           <footer className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-3 font-mono text-[11px] text-[var(--text-muted)]">
             <span>{copy.footer.label}</span>
-            <span>© {currentYear}</span>
+            <span>© {displayYear}</span>
           </footer>
         </main>
       </div>
