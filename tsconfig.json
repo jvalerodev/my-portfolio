@@ -19,16 +19,8 @@
         "name": "next"
       }
     ],
-    "baseUrl": ".",
     "paths": {
-      "@/app/*": ["app/*"],
-      "@/components/*": ["components/*"],
-      "@/hooks/*": ["hooks/*"],
-      "@/context/*": ["context/*"],
-      "@/types/*": ["types/*"],
-      "@/styles/*": ["styles/*"],
-      "@/config/*": ["config/*"],
-      "@/helpers/*": ["helpers/*"]
+      "@/*": ["./*"]
     }
   },
   "include": [

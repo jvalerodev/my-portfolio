@@ -1,18 +1,14 @@
 module.exports = {
   // Type check TypeScript files
-  '**/*.(ts|tsx)': () => 'npx tsc --noEmit',
+  '**/*.(ts|tsx)': () => 'bunx tsc --noEmit',
 
   // Lint then format TypeScript and JavaScript files
-  '**/*.(ts|tsx|js)': (filenames) => [
-    `npx eslint --fix ${filenames.map((filename) => `"${filename}"`).join(' ')}`,
-    `npx prettier --write ${filenames
-      .map((filename) => `"${filename}"`)
-      .join(' ')}`
+  '**/*.(ts|tsx|js|mjs)': (filenames) => [
+    `bunx oxlint --fix ${filenames.map((filename) => `"${filename}"`).join(' ')}`,
+    `bunx oxfmt --write ${filenames.map((filename) => `"${filename}"`).join(' ')}`
   ],
 
-  // Format MarkDown and JSON
-  '**/*.(md|json)': (filenames) =>
-    `npx prettier --write ${filenames
-      .map((filename) => `"${filename}"`)
-      .join(' ')}`
+  // Format Markdown, JSON, and CSS
+  '**/*.(md|json|css)': (filenames) =>
+    `bunx oxfmt --write ${filenames.map((filename) => `"${filename}"`).join(' ')}`
 };
