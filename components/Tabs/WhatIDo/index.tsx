@@ -33,7 +33,7 @@ export default function WhatIDoTab() {
   const { craft } = copy;
 
   return (
-    <div className="panel-reveal flex flex-1 flex-col justify-between gap-3">
+    <div className="panel-reveal flex flex-1 flex-col justify-between gap-3.5">
       <div className="flex flex-wrap items-end justify-between gap-2 border-b border-[var(--border-hairline)] pb-2.5">
         <div>
           <h2 className="font-display-heading text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
@@ -46,18 +46,18 @@ export default function WhatIDoTab() {
         </span>
       </div>
 
-      <div className="grid flex-1 grid-cols-1 gap-2.5 lg:grid-cols-12">
+      <div className="grid flex-1 grid-cols-1 gap-3.5 lg:grid-cols-12">
         {craft.items.map((item) => (
           <article
             key={item.num}
-            className={`interactive-lift flex flex-col justify-between gap-2.5 rounded-2xl border p-3.5 ${getSurfaceClasses(item.surface)} ${
+            className={`interactive-lift flex flex-col justify-between gap-3 rounded-2xl border p-4 sm:px-5 sm:py-4 ${getSurfaceClasses(item.surface)} ${
               item.span === 'wide' ? 'lg:col-span-7' : 'lg:col-span-5'
             }`}
           >
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-chip)] text-[var(--accent)]">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-chip)] text-[var(--accent)]">
                     {renderSpecialtyIcon(item.icon)}
                   </span>
                   <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
@@ -67,15 +67,15 @@ export default function WhatIDoTab() {
                 <span className="font-mono text-xs font-bold text-[var(--accent)]">{item.num}</span>
               </div>
 
-              <h3 className="font-display-heading text-base font-bold leading-snug text-[var(--text-primary)] sm:text-[17px]">
+              <h3 className="font-display-heading text-base font-bold leading-snug text-[var(--text-primary)] sm:text-lg">
                 {item.title}
               </h3>
-              <p className="text-xs leading-snug text-[var(--text-muted)] sm:text-[13px]">
+              <p className="text-xs leading-relaxed text-[var(--text-muted)] sm:text-[13px]">
                 {item.desc}
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-1.5 border-t border-[var(--border-hairline)] pt-2">
+            <div className="flex flex-wrap gap-1.5 border-t border-[var(--border-hairline)] pt-2.5">
               {item.bullets.map((bullet) => (
                 <span
                   key={bullet}
@@ -93,14 +93,14 @@ export default function WhatIDoTab() {
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3.5 py-2">
+      <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] px-4 py-2.5">
         <span className="mr-1 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
           {craft.stackLabel}
         </span>
         {CORE_TOOLBOX.map((tech) => (
           <span
             key={tech}
-            className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-paper)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-primary)]"
+            className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-primary)]"
           >
             {tech}
           </span>

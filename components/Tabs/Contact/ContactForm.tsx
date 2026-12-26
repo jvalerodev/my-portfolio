@@ -16,7 +16,7 @@ export default function ContactForm() {
       onSubmit={handleSubmit(onSubmit)}
       noValidate
       aria-labelledby="contact-form-heading"
-      className="flex flex-col justify-between gap-3.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4 sm:p-5 lg:col-span-7"
+      className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-5 sm:p-6 lg:col-span-7"
     >
       <h3
         id="contact-form-heading"
@@ -38,8 +38,8 @@ export default function ContactForm() {
         />
       </div>
 
-      <div className="space-y-3">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="space-y-3.5">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <div>
             <label
               htmlFor="contact-name"
@@ -139,12 +139,12 @@ export default function ContactForm() {
           </label>
           <textarea
             id="contact-msg"
-            rows={3}
+            rows={4}
             required
             placeholder={fields.msgPlaceholder}
             aria-invalid={errors.msg ? 'true' : undefined}
             aria-describedby={errors.msg ? 'contact-msg-error' : undefined}
-            className={`${inputClasses} min-h-24 resize-y`}
+            className={`${inputClasses} min-h-28 resize-y`}
             {...register('msg')}
           />
           {errors.msg && (
