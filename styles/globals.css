@@ -1,41 +1,137 @@
 @import 'tailwindcss';
 
 @theme {
-  --animate-sk-bounce: sk-bounce 2s infinite ease-in-out;
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
-@keyframes sk-bounce {
-  0%,
-  100% {
-    transform: scale(0);
-  }
-  50% {
-    transform: scale(1);
-  }
-}
+:root {
+  color-scheme: light dark;
 
-/*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
-@layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
   }
+
+  &:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
+  }
+
+  --bg-outer: light-dark(#e3ddd1, #0e0d0b);
+  --bg-paper: light-dark(#f8f4ec, #181715);
+  --bg-card: light-dark(#fdfbf7, #1f1d1a);
+  --bg-warm: light-dark(#f5ebd9, #262017);
+  --bg-sage: light-dark(#e7ede2, #1b231c);
+  --bg-clay: light-dark(#f3e6de, #251d19);
+  --bg-input: light-dark(#ffffff, #141311);
+  --bg-mat: light-dark(#fdfbf7, #22201c);
+  --bg-chip: light-dark(rgba(255, 255, 255, 0.85), rgba(0, 0, 0, 0.25));
+
+  --text-primary: light-dark(#1c1a17, #f3ede2);
+  --text-muted: light-dark(#655e53, #a39b8f);
+  --accent: light-dark(#965b1c, #e5b874);
+  --border-hairline: light-dark(#ddd5c5, #2d2a25);
+  --border-paper: light-dark(#d5ccb9, #2d2a25);
+  --border-warm: light-dark(#e4d1b0, #3f3322);
+  --border-sage: light-dark(#cedbc7, #2c3a2e);
+  --border-clay: light-dark(#e2cbc0, #3d2e27);
+  --sage-ink: light-dark(#283827, #c5d6c1);
+
+  --btn-primary-bg: light-dark(#1f1d1a, #e5b874);
+  --btn-primary-fg: light-dark(#f8f4ec, #181510);
+
+  --status-green: light-dark(#15803d, #34d399);
+  --status-error: light-dark(#b91c1c, #f87171);
+  --dot-color: light-dark(rgba(28, 26, 23, 0.085), rgba(242, 236, 225, 0.075));
+
+  --tab-cover-bg: light-dark(#f8f4ec, #181715);
+  --tab-cover-fg: light-dark(#1c1a17, #f3ede2);
+  --tab-craft-bg: light-dark(#efe2ca, #282218);
+  --tab-craft-fg: light-dark(#4a3519, #e8c996);
+  --tab-about-bg: light-dark(#dfe5d8, #1d241d);
+  --tab-about-fg: light-dark(#283827, #c5d6c1);
+  --tab-contact-bg: light-dark(#eedcd1, #2a1f1b);
+  --tab-contact-fg: light-dark(#4a2b1d, #e6c5b5);
 }
 
 @layer base {
   html {
-    font-family: var(--font-roboto), sans-serif;
-    color: white;
-    letter-spacing: 0.5px;
+    font-family: var(--font-sans);
+    background-color: var(--bg-outer);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--bg-outer);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.font-display-heading {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.paper-dots {
+  background-color: var(--bg-paper);
+  background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.folder-tab[aria-selected='true'] {
+  position: relative;
+  z-index: 10;
+  margin-block-end: -1px;
+}
+
+.folder-tab[aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  border-block-start: 3px solid var(--accent);
+  border-radius: 0.75rem 0.75rem 0 0;
+}
+
+.interactive-lift {
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.15s ease,
+      background-color 0.15s ease,
+      border-color 0.15s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+    }
+  }
+}
+
+.panel-reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: panelFadeIn 0.22s ease-out both;
+  }
+}
+
+@keyframes panelFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }

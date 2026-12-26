@@ -1,58 +1,101 @@
 import type { Metadata, Viewport } from 'next';
-import { Roboto } from 'next/font/google';
+import { Bricolage_Grotesque, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import Providers from './providers';
 import '@/styles/globals.css';
-import '@/styles/stars.css';
 
-const roboto = Roboto({
+const bricolage = Bricolage_Grotesque({
   subsets: ['latin'],
-  weight: ['100', '300', '400', '700', '900'],
+  weight: ['600', '700'],
   display: 'swap',
-  variable: '--font-roboto'
+  variable: '--font-bricolage'
 });
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
+  variable: '--font-jakarta'
+});
+
+const jetbrains = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  display: 'swap',
+  variable: '--font-jetbrains'
+});
+
+const colorSchemeInitScript = `
+try {
+  var saved = localStorage.getItem('color-scheme');
+  if (saved === 'light' || saved === 'dark') {
+    var meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.content = saved;
+  }
+} catch (e) {}
+`.trim();
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#000000'
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#E3DDD1' },
+    { media: '(prefers-color-scheme: dark)', color: '#0E0D0B' }
+  ]
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://jvalero.dev'),
-  title: 'Jesús Valero - Web Developer',
+  title: 'Jesús Valero — Software Engineer',
   description:
-    'Portfolio of Jesús Valero, software developer who is dedicated to the development of web pages and web applications.',
-  keywords: ['Jesus Valero', 'jvalero', 'jvalerodev', 'web developer'],
+    'Portfolio of Jesús Valero, Software Engineer building full-stack web applications, workflow automations, and production-ready AI agents.',
+  keywords: [
+    'Jesús Valero',
+    'jvalero',
+    'jvalerodev',
+    'Software Engineer',
+    'Full-Stack',
+    'AI Agents',
+    'Automations'
+  ],
   openGraph: {
     type: 'website',
     url: 'https://jvalero.dev',
-    title: 'Jesús Valero - Web Developer',
+    title: 'Jesús Valero — Software Engineer',
     description:
-      'Portfolio of Jesús Valero, software developer who is dedicated to the development of web pages and web applications.',
-    images: [{ url: 'https://jvalero.dev/img/portfolio.png' }],
+      'Software Engineer building full-stack web applications, workflow automations, and production-ready AI agents.',
+    images: [{ url: '/img/jesus-valero-ghibli.jpg' }],
     emails: ['jvalerodev@gmail.com']
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Jesús Valero - Web Developer',
+    title: 'Jesús Valero — Software Engineer',
     description:
-      'Portfolio of Jesús Valero, software developer who is dedicated to the development of web pages and web applications.',
-    images: ['https://jvalero.dev/img/portfolio.png']
+      'Software Engineer building full-stack web applications, workflow automations, and production-ready AI agents.',
+    images: ['/img/jesus-valero-ghibli.jpg']
   }
 };
 
-interface Props {
+interface RootLayoutProps {
   children: React.ReactNode;
 }
 
-const RootLayout = ({ children }: Props) => {
+export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="en" className={roboto.variable}>
+    <html
+      lang="en"
+      className={`${bricolage.variable} ${jakarta.variable} ${jetbrains.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <meta name="color-scheme" content="light dark" />
+        <script
+          id="color-scheme-init"
+          dangerouslySetInnerHTML={{ __html: colorSchemeInitScript }}
+        />
+      </head>
       <body>
         <Providers>{children}</Providers>
       </body>
     </html>
   );
-};
-
-export default RootLayout;
+}
